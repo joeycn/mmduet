@@ -1,0 +1,13 @@
+{
+  "name": "mmduet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "mmduet.com — Neon Mini-Arcade on Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
