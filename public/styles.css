@@ -33,6 +33,8 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background:
     radial-gradient(circle at 18% 18%, rgba(0, 212, 255, 0.11), transparent 36%),
     radial-gradient(circle at 82% 20%, rgba(255, 42, 133, 0.11), transparent 36%),
@@ -42,7 +44,7 @@ body {
   line-height: 1.5;
 }
 
-/* Ambient Canvas & Flash */
+/* Ambient Canvas */
 #bg-sparks {
   position: fixed;
   inset: 0;
@@ -51,34 +53,6 @@ body {
   pointer-events: none;
   z-index: 0;
   opacity: 0.7;
-}
-
-#clash-flash {
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(circle at center, rgba(255, 248, 195, 0.92), rgba(255, 190, 11, 0.35) 36%, transparent 72%);
-  pointer-events: none;
-  opacity: 0;
-  z-index: 90;
-  transition: opacity 0.12s ease-out;
-}
-
-#clash-flash.flash-active {
-  opacity: 1;
-}
-
-/* Screen Shake */
-.shake {
-  animation: microShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-}
-
-@keyframes microShake {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  12% { transform: translate3d(-10px, 5px, 0) rotate(-0.6deg); }
-  26% { transform: translate3d(11px, -6px, 0) rotate(0.7deg); }
-  42% { transform: translate3d(-7px, 4px, 0) rotate(-0.4deg); }
-  58% { transform: translate3d(6px, -3px, 0) rotate(0.3deg); }
-  76% { transform: translate3d(-3px, 2px, 0); }
 }
 
 /* Top Utility Bar */
@@ -162,177 +136,7 @@ body {
 #app-shell {
   position: relative;
   z-index: 1;
-}
-
-/* ==================== HERO & INTRO ANIMATION ==================== */
-.hero-section {
-  min-height: calc(100vh - 66px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 28px clamp(16px, 4vw, 40px) 56px;
-}
-
-.hero-stage {
-  position: relative;
-  width: 100%;
-  max-width: 900px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-#clash-canvas {
-  position: absolute;
-  inset: -40px -20px;
-  width: calc(100% + 40px);
-  height: calc(100% + 80px);
-  pointer-events: none;
-  z-index: 5;
-}
-
-.logo-lockup {
-  position: relative;
-  width: min(500px, 88vw);
-  z-index: 3;
-  margin-bottom: -14px;
-}
-
-.mmduet-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-/* Intro Animation States */
-.logo-left {
-  transform-origin: center center;
-}
-
-.logo-right {
-  transform-origin: center center;
-}
-
-.logo-bolt {
-  transform-origin: 300px 250px;
-}
-
-/* Initial pre-clash hidden/off-stage state */
-.intro-ready .logo-left {
-  opacity: 0;
-  transform: translate3d(-460px, 0, 0) scale(0.92) rotate(-12deg);
-}
-
-.intro-ready .logo-right {
-  opacity: 0;
-  transform: translate3d(460px, 0, 0) scale(0.92) rotate(12deg);
-}
-
-.intro-ready .logo-bolt {
-  opacity: 0;
-  transform: scaleY(0.1) scaleX(0.3) translateY(-160px);
-}
-
-.intro-ready .hero-copy {
-  opacity: 0;
-  transform: translateY(22px) scale(0.97);
-}
-
-/* Clash fly-in */
-.intro-fly .logo-left {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-  transition: transform 0.52s cubic-bezier(0.22, 1.15, 0.36, 1), opacity 0.18s ease-out;
-}
-
-.intro-fly .logo-right {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-  transition: transform 0.52s cubic-bezier(0.22, 1.15, 0.36, 1), opacity 0.18s ease-out;
-}
-
-/* Lightning bolt cracks down */
-.intro-bolt .logo-bolt {
-  opacity: 1;
-  transform: scaleY(1) scaleX(1) translateY(0);
-  transition: transform 0.2s cubic-bezier(0.16, 1.4, 0.32, 1), opacity 0.08s ease-out;
-}
-
-/* Settled subtle glow breathing */
-.intro-done .logo-bolt {
-  opacity: 1;
-  transform: none;
-  animation: boltPulse 3.2s ease-in-out infinite;
-}
-
-.intro-done .logo-left,
-.intro-done .logo-right {
-  opacity: 1;
-  transform: none;
-}
-
-.intro-done .hero-copy {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  transition: opacity 0.5s ease-out, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes boltPulse {
-  0%, 100% { filter: url(#glowBolt) brightness(1); }
-  50% { filter: url(#glowBolt) brightness(1.22); }
-}
-
-/* Wordmark & Hero Copy */
-.hero-copy {
-  position: relative;
-  z-index: 4;
-  max-width: 580px;
-}
-
-.wordmark {
-  margin: 0;
-  font-size: clamp(2.5rem, 6.5vw, 4.2rem);
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-}
-
-.wm-mm {
-  background: linear-gradient(135deg, #6ef5ff, #0095ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.wm-duet {
-  background: linear-gradient(135deg, #ff70b3, #ff2a85);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.wm-tld {
-  color: var(--gold-bright);
-  font-weight: 700;
-  font-size: 0.58em;
-  vertical-align: baseline;
-}
-
-.tagline {
-  margin: 12px auto 26px;
-  color: var(--muted);
-  font-size: clamp(1rem, 2.2vw, 1.15rem);
-  max-width: 460px;
-}
-
-.hero-ctas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
+  flex: 1;
 }
 
 /* Buttons */
@@ -411,6 +215,7 @@ body {
   color: var(--gold);
 }
 
+.section-head h1,
 .section-head h2 {
   margin: 0;
   font-size: clamp(1.7rem, 3.6vw, 2.3rem);
@@ -863,21 +668,6 @@ body {
     text-align: center;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .intro-ready .logo-left,
-  .intro-ready .logo-right,
-  .intro-ready .logo-bolt,
-  .intro-ready .hero-copy {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .shake,
-  .intro-done .logo-bolt {
-    animation: none !important;
-  }
-}
-
 
 /* ==================== SPLASH SCREEN ==================== */
 .splash-screen {

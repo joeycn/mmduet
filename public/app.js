@@ -159,130 +159,6 @@
   }
   tickBg();
 
-  /* ==================== CLASH SPARK PARTICLE BURST ==================== */
-  const clashCanvas = document.getElementById("clash-canvas");
-  const clashCtx = clashCanvas.getContext("2d");
-  const burstParticles = [];
-  let burstActive = false;
-
-  function resizeClashCanvas() {
-    const rect = clashCanvas.parentElement.getBoundingClientRect();
-    clashCanvas.width = Math.max(300, Math.floor(rect.width + 40));
-    clashCanvas.height = Math.max(300, Math.floor(rect.height + 80));
-  }
-  window.addEventListener("resize", resizeClashCanvas);
-
-  function fireClashSparks() {
-    resizeClashCanvas();
-    const cx = clashCanvas.width / 2;
-    const cy = Math.min(clashCanvas.height * 0.38, 250);
-    burstParticles.length = 0;
-
-    for (let i = 0; i < 68; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 130 + Math.random() * 520;
-      const palette = i % 3 === 0 ? "#00e5ff" : i % 3 === 1 ? "#ff2a85" : "#fff6b3";
-      burstParticles.push({
-        x: cx,
-        y: cy,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 0.45 + Math.random() * 0.55,
-        maxLife: 1.0,
-        size: 1.8 + Math.random() * 3.8,
-        color: palette,
-      });
-    }
-
-    if (!burstActive) {
-      burstActive = true;
-      let prev = performance.now();
-      function step(now) {
-        const dt = Math.min(0.032, (now - prev) / 1000);
-        prev = now;
-        clashCtx.clearRect(0, 0, clashCanvas.width, clashCanvas.height);
-
-        for (let i = burstParticles.length - 1; i >= 0; i--) {
-          const p = burstParticles[i];
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.vx *= 0.94;
-          p.vy = p.vy * 0.94 + 260 * dt;
-          p.life -= dt;
-          if (p.life <= 0) {
-            burstParticles.splice(i, 1);
-            continue;
-          }
-          const alpha = Math.max(0, p.life / p.maxLife);
-          clashCtx.save();
-          clashCtx.globalAlpha = alpha;
-          clashCtx.fillStyle = p.color;
-          clashCtx.shadowColor = p.color;
-          clashCtx.shadowBlur = 10;
-          clashCtx.beginPath();
-          clashCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          clashCtx.fill();
-          clashCtx.restore();
-        }
-
-        if (burstParticles.length > 0) {
-          requestAnimationFrame(step);
-        } else {
-          burstActive = false;
-          clashCtx.clearRect(0, 0, clashCanvas.width, clashCanvas.height);
-        }
-      }
-      requestAnimationFrame(step);
-    }
-  }
-
-  /* ==================== INTRO ANIMATION TIMELINE ==================== */
-  const heroStage = document.getElementById("hero-stage");
-  const flashEl = document.getElementById("clash-flash");
-  let introTimers = [];
-
-  function clearIntroTimers() {
-    introTimers.forEach((id) => clearTimeout(id));
-    introTimers = [];
-  }
-
-  function playIntro(withSound = false) {
-    clearIntroTimers();
-    if (withSound) sfx.unlock();
-
-    heroStage.classList.remove("intro-fly", "intro-bolt", "intro-done", "shake");
-    flashEl.classList.remove("flash-active");
-    heroStage.classList.add("intro-ready");
-
-    // Force reflow so restart replays cleanly
-    void heroStage.offsetWidth;
-
-    introTimers.push(
-      setTimeout(() => {
-        heroStage.classList.add("intro-fly");
-      }, 60)
-    );
-
-    // Impact moment: flash + shake + sparks + bolt cracks down
-    introTimers.push(
-      setTimeout(() => {
-        heroStage.classList.add("intro-bolt", "shake");
-        flashEl.classList.add("flash-active");
-        fireClashSparks();
-        sfx.playClash();
-        setTimeout(() => flashEl.classList.remove("flash-active"), 130);
-      }, 500)
-    );
-
-    // Lock-in & wordmark reveal
-    introTimers.push(
-      setTimeout(() => {
-        heroStage.classList.add("intro-done");
-      }, 760)
-    );
-  }
-
-
   /* ==================== SPLASH SCREEN CONTROLLER ==================== */
   const splashScreen = document.getElementById("splash-screen");
   const splashGif = document.getElementById("splash-gif");
@@ -342,26 +218,17 @@
   // Unlock Web Audio cleanly on first interaction anywhere
   window.addEventListener("pointerdown", () => sfx.unlock(), { once: true });
 
-  document.getElementById("btn-replay-intro").addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    showSplash(true); playIntro(true);
-  });
-
-  document.getElementById("btn-enter-arcade").addEventListener("click", () => {
-    sfx.unlock();
-    sfx.playClick();
-    document.getElementById("arcade").scrollIntoView({ behavior: "smooth" });
-  });
-
   document.getElementById("btn-nav-arcade").addEventListener("click", () => {
     sfx.unlock();
-    sfx.playClick();
-    document.getElementById("arcade").scrollIntoView({ behavior: "smooth" });
+    if (activeGame) closeGame();
+    else sfx.playClick();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   document.getElementById("brand-home-link").addEventListener("click", (e) => {
     e.preventDefault();
-    sfx.playClick();
+    if (activeGame) closeGame();
+    else sfx.playClick();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
@@ -450,9 +317,9 @@
 
   backBtn.addEventListener("click", closeGame);
 
-  // Trigger intro on load
+  // Initialize on load
   window.addEventListener("load", () => {
     updateSoundUI();
-    showSplash(false); playIntro(false);
+    showSplash(false);
   });
 })();
