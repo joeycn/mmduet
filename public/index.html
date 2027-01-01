@@ -5,56 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>mmduet.com — Neon Mini-Arcade</title>
   <meta name="description" content="mmduet.com — Two sparks, one arena. Play Lightning Clash, Twin Dash, and Memory Sparks right in your browser." />
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P38LVGWJ"></script>
+  <!-- Google Tag Manager -->
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
   </script>
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P38LVGWJ"></script>
+  <!-- End Google Tag Manager -->
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
   <meta property="og:title" content="mmduet.com — Neon Mini-Arcade" />
   <meta property="og:description" content="Play fast-paced cyan-vs-magenta duet arcade games directly in your browser. Zero installs, instant fun." />
-  <meta property="og:image" content="assets/logo.jpg" />
+  <meta property="og:image" content="/assets/logo.jpg" />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#080c16" />
-<link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P38LVGWJ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
   <!-- Full-Screen Splash Screen (assets/splash.gif) -->
-  <div id="splash-screen" class="splash-screen" role="button" tabindex="0" aria-label="Intro animation — click to skip">
-    <img id="splash-gif" class="splash-gif" src="assets/splash.gif" alt="mmduet animated logo intro" />
+  <div id="splash-screen" class="splash-screen splash-hidden" role="button" tabindex="0" aria-label="Intro animation — click to skip">
+    <img id="splash-gif" class="splash-gif" src="/assets/splash.gif" alt="mmduet animated logo intro" />
     <span class="splash-skip">Click or tap anywhere to skip</span>
   </div>
 
   <!-- Ambient Background Canvas -->
   <canvas id="bg-sparks" aria-hidden="true"></canvas>
 
-  <!-- Top Utility Bar -->
-  <header class="topbar" id="topbar">
-    <a href="#arcade" class="brand-mini" id="brand-home-link" aria-label="mmduet.com Home">
-      <img src="assets/logo.svg" alt="" width="34" height="22" />
-      <span>mmduet<span class="dot">.</span>com</span>
-    </a>
-    <div class="topbar-actions">
-      <button type="button" class="nav-pill" id="btn-nav-arcade">Arcade</button>
-      <button type="button" class="icon-btn" id="btn-sound-toggle" aria-pressed="true" aria-label="Toggle sound effects">
-        <svg class="icon-sound-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-        </svg>
-        <svg class="icon-sound-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <line x1="23" y1="9" x2="17" y2="15"></line>
-          <line x1="17" y1="9" x2="23" y2="15"></line>
-        </svg>
-        <span class="sound-label">SFX On</span>
-      </button>
-    </div>
-  </header>
+  <!-- Shared Top Bar -->
+  <div id="site-header"></div>
 
   <main id="app-shell">
-    <!-- ==================== ARCADE SECTION ==================== -->
+    <!-- ==================== ARCADE CATALOG ==================== -->
     <section id="arcade" class="arcade-section" aria-labelledby="arcade-heading">
       <div class="section-head">
         <div>
@@ -68,170 +52,14 @@
         </div>
       </div>
 
-      <!-- Game Selection Cards -->
-      <div class="game-grid" id="game-grid">
-        <article class="game-card card-cyan" data-game="clash">
-          <div class="card-glow"></div>
-          <div class="card-icon-wrap">
-            <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-              <rect x="4" y="10" width="40" height="28" rx="6" fill="#0c1528" stroke="#00d4ff" stroke-width="2" />
-              <line x1="24" y1="10" x2="24" y2="38" stroke="#2d3b5a" stroke-dasharray="3 3" stroke-width="1.5" />
-              <line x1="9" y1="18" x2="9" y2="30" stroke="#00d4ff" stroke-width="4" stroke-linecap="round" />
-              <line x1="39" y1="18" x2="39" y2="30" stroke="#ff2a85" stroke-width="4" stroke-linecap="round" />
-              <circle cx="24" cy="24" r="4.5" fill="#fff6b3" stroke="#ffbe0b" stroke-width="1.5" />
-            </svg>
-          </div>
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="pill pill-cyan">2P Local / vs AI</span>
-              <span class="pill pill-neutral">First to 5</span>
-            </div>
-            <h3>Lightning Clash</h3>
-            <p>High-speed neon air-hockey duel. Ricochet the golden bolt puck, trigger spark bursts, and crush your rival to 5.</p>
-          </div>
-          <button type="button" class="btn-card" data-launch="clash">Play Lightning Clash</button>
-        </article>
-
-        <article class="game-card card-gold" data-game="dash">
-          <div class="card-glow"></div>
-          <div class="card-icon-wrap">
-            <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-              <rect x="4" y="8" width="40" height="32" rx="6" fill="#0c1528" stroke="#ffbe0b" stroke-width="2" />
-              <line x1="4" y1="24" x2="44" y2="24" stroke="#2d3b5a" stroke-width="1.5" />
-              <circle cx="13" cy="16" r="4.2" fill="#00d4ff" />
-              <circle cx="13" cy="32" r="4.2" fill="#ff2a85" />
-              <rect x="27" y="11" width="5" height="10" rx="2" fill="#ff2a85" opacity="0.9" />
-              <rect x="34" y="27" width="5" height="10" rx="2" fill="#00d4ff" opacity="0.9" />
-            </svg>
-          </div>
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="pill pill-gold">Duo / Co-op</span>
-              <span class="pill pill-neutral">Reflex Runner</span>
-            </div>
-            <h3>Twin Dash</h3>
-            <p>Steer cyan and magenta runners through two pulsing lanes at once. Sync your swaps to dodge incoming barriers.</p>
-          </div>
-          <button type="button" class="btn-card" data-launch="dash">Play Twin Dash</button>
-        </article>
-
-        <article class="game-card card-pink" data-game="memory">
-          <div class="card-glow"></div>
-          <div class="card-icon-wrap">
-            <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-              <rect x="6" y="7" width="16" height="16" rx="4" fill="#132242" stroke="#00d4ff" stroke-width="2" />
-              <rect x="26" y="7" width="16" height="16" rx="4" fill="#2a1230" stroke="#ff2a85" stroke-width="2" />
-              <rect x="6" y="27" width="16" height="16" rx="4" fill="#2a1230" stroke="#ff2a85" stroke-width="2" />
-              <rect x="26" y="27" width="16" height="16" rx="4" fill="#132242" stroke="#00d4ff" stroke-width="2" />
-              <polygon points="14,10 11,16 14,16 12,20 17,14 14,14" fill="#fff6b3" />
-              <polygon points="34,30 31,36 34,36 32,40 37,34 34,34" fill="#fff6b3" />
-            </svg>
-          </div>
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="pill pill-pink">Family Puzzle</span>
-              <span class="pill pill-neutral">8 Pairs</span>
-            </div>
-            <h3>Memory Sparks</h3>
-            <p>Flip glowing neon tiles to uncover matching duet icons. Track your moves, race the clock, and earn a 3-star run.</p>
-          </div>
-          <button type="button" class="btn-card" data-launch="memory">Play Memory Sparks</button>
-        </article>
-      </div>
-
-      <!-- Active Game Stage -->
-      <div class="game-stage hidden" id="game-stage">
-        <div class="stage-bar">
-          <div class="stage-title-group">
-            <button type="button" class="btn-back" id="btn-back-lobby">← Games</button>
-            <h3 id="stage-game-title">Lightning Clash</h3>
-          </div>
-          <div class="stage-controls" id="stage-controls"></div>
-        </div>
-
-        <!-- Lightning Clash View -->
-        <div class="game-panel hidden" id="panel-clash">
-          <div class="hud-row">
-            <div class="score-box cyan-text">CYAN <span id="clash-score-p1">0</span></div>
-            <div class="clash-center-hud">
-              <button type="button" class="mode-toggle" id="clash-mode-btn">Mode: vs AI</button>
-              <span class="hud-sub" id="clash-status">Tap Start or press Space</span>
-            </div>
-            <div class="score-box pink-text"><span id="clash-score-p2">0</span> MAGENTA</div>
-          </div>
-          <div class="canvas-wrap clash-wrap">
-            <canvas id="canvas-clash" width="800" height="460"></canvas>
-            <div class="canvas-overlay" id="clash-overlay">
-              <div class="overlay-card">
-                <h4 id="clash-overlay-title">Lightning Clash</h4>
-                <p id="clash-overlay-sub">First to 5 points wins. Cyan: W / S · Magenta: ↑ / ↓</p>
-                <button type="button" class="btn-primary btn-sm" id="clash-start-btn">Start Match</button>
-              </div>
-            </div>
-          </div>
-          <div class="touch-controls clash-touch">
-            <div class="touch-pad">
-              <button type="button" class="touch-btn cyan-touch" data-clash="p1-up" aria-label="Cyan Up">▲ Cyan</button>
-              <button type="button" class="touch-btn cyan-touch" data-clash="p1-down" aria-label="Cyan Down">▼ Cyan</button>
-            </div>
-            <div class="touch-pad">
-              <button type="button" class="touch-btn pink-touch" data-clash="p2-up" aria-label="Magenta Up">▲ Mag</button>
-              <button type="button" class="touch-btn pink-touch" data-clash="p2-down" aria-label="Magenta Down">▼ Mag</button>
-            </div>
-          </div>
-          <p class="controls-hint">Keyboard: Cyan <strong>W/S</strong> (or drag left half) · Magenta <strong>↑/↓</strong> (or drag right half) · <strong>Space</strong> pause/restart</p>
-        </div>
-
-        <!-- Twin Dash View -->
-        <div class="game-panel hidden" id="panel-dash">
-          <div class="hud-row">
-            <div class="score-box gold-text">SCORE <span id="dash-score">0</span></div>
-            <div class="clash-center-hud">
-              <button type="button" class="mode-toggle" id="dash-mode-btn">Control: Duo Sync</button>
-              <span class="hud-sub" id="dash-speed">Speed 1.0x</span>
-            </div>
-            <div class="score-box cyan-text">BEST <span id="dash-best">0</span></div>
-          </div>
-          <div class="canvas-wrap dash-wrap">
-            <canvas id="canvas-dash" width="800" height="420"></canvas>
-            <div class="canvas-overlay" id="dash-overlay">
-              <div class="overlay-card">
-                <h4 id="dash-overlay-title">Twin Dash</h4>
-                <p id="dash-overlay-sub">Swap lanes to dodge glowing barriers with both runners! Tap left/right buttons or press W/S &amp; ↑/↓.</p>
-                <button type="button" class="btn-primary btn-sm" id="dash-start-btn">Start Run</button>
-              </div>
-            </div>
-          </div>
-          <div class="touch-controls dash-touch">
-            <button type="button" class="touch-btn cyan-touch" id="dash-btn-cyan">⚡ Swap Cyan (W / A)</button>
-            <button type="button" class="touch-btn pink-touch" id="dash-btn-pink">⚡ Swap Magenta (↑ / →)</button>
-          </div>
-          <p class="controls-hint">Duo mode: <strong>W/S/A/D</strong> swaps Cyan · <strong>↑/↓/←/→</strong> swaps Magenta · Switch to <strong>Solo Both</strong> to flip both together with <strong>Space</strong>.</p>
-        </div>
-
-        <!-- Memory Sparks View -->
-        <div class="game-panel hidden" id="panel-memory">
-          <div class="hud-row">
-            <div class="score-box cyan-text">MOVES <span id="mem-moves">0</span></div>
-            <div class="score-box gold-text">PAIRS <span id="mem-pairs">0</span>/8</div>
-            <div class="score-box pink-text">TIME <span id="mem-time">00:00</span></div>
-          </div>
-          <div class="memory-board" id="memory-board" role="grid" aria-label="Memory Sparks matching grid"></div>
-          <div class="memory-footer">
-            <span class="hud-sub" id="mem-message">Find all 8 glowing duet pairs!</span>
-            <button type="button" class="btn-ghost btn-sm" id="mem-restart-btn">Shuffle &amp; Restart</button>
-          </div>
-        </div>
-      </div>
+      <!-- Game Selection Cards (populated from /games/catalog.js) -->
+      <div class="game-grid" id="game-grid"></div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <p><strong>mmduet.com</strong> · Two sparks, one arcade. Zero installs, built for instant play.</p>
-    <p class="footer-sub">Works offline · Static HTML + CSS + JavaScript · Cloudflare Workers Ready</p>
-  </footer>
+  <!-- Shared Footer -->
+  <div id="site-footer"></div>
 
-  <script src="games.js"></script>
-  <script src="app.js"></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

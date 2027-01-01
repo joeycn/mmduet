@@ -1,28 +1,50 @@
 # mmduet.com — Neon Mini-Arcade
 
-A lightweight, zero-build HTML + CSS + JavaScript arcade website hosted on **Cloudflare Workers with Static Assets**, featuring an animated sticker logo intro and three playable neon arcade games:
+A lightweight, zero-build HTML + CSS + ES Module JavaScript arcade website hosted on **Cloudflare Workers with Static Assets**.
 
-1. **Lightning Clash** — Fast-paced neon air-hockey duel (2-player local keyboard or vs. AI), first to 5 wins.
-2. **Twin Dash** — Dual-lane reflex runner (Duo Sync or Solo Both mode) with rising speed and best-score tracking.
-3. **Memory Sparks** — Family-friendly 4×4 glowing tile-matching puzzle with move counter, timer, and star rating.
+- **Catalog (`/`):** Game directory, session splash screen, and persisted arcade stats.
+- **Dedicated Game Pages (`/games/*`):** Each game has its own standalone HTML page (with Google Tag Manager / Analytics enabled) and self-contained JS module sharing common utilities from `public/lib/`.
+
+## Games
+
+1. **Lightning Clash** (`/games/lightning-clash`) — Fast-paced neon air-hockey duel (2-player local keyboard or vs. AI), first to 5 wins.
+2. **Twin Dash** (`/games/twin-dash`) — Dual-lane reflex runner (Duo Sync or Solo Both mode) with rising speed and best-score tracking.
+3. **Memory Sparks** (`/games/memory-sparks`) — Family-friendly 4×4 glowing tile-matching puzzle with move counter, timer, and star rating.
 
 ## Project Structure
 
 ```text
 mmduet/
-├── wrangler.jsonc       # Cloudflare Worker + Static Assets configuration
-├── package.json         # Local dev & deploy scripts (wrangler)
+├── wrangler.jsonc                 # Cloudflare Worker + Static Assets configuration
+├── package.json                   # Local dev & deploy scripts (wrangler)
 ├── src/
-│   └── worker.js        # Cloudflare Worker entrypoint (/api/* + static fallback)
-└── public/              # Static assets served directly from Cloudflare's edge
-    ├── index.html       # Landing page, animated SVG logo, and mini-arcade shell
-    ├── styles.css       # Responsive dark neon theme and intro clash animations
-    ├── app.js           # Web Audio API synth SFX, particle sparks, intro timeline, router
-    ├── games.js         # Lightning Clash, Twin Dash, and Memory Sparks game engines
+│   └── worker.js                  # Cloudflare Worker entrypoint (/api/* + static fallback)
+└── public/                        # Static assets served directly from Cloudflare's edge
+    ├── index.html                 # Catalog page only (cards + scoreboard + splash)
+    ├── app.js                     # Catalog renderer & splash controller
+    ├── styles.css                 # Shared responsive dark neon theme
+    ├── lib/                       # Shared modules used across catalog & games
+    │   ├── analytics.js           # GTM / GA4 event helper
+    │   ├── canvas.js              # Neon theme palette, roundRect, glow & pointer mapping
+    │   ├── input.js               # Scoped keyboard & hold-button pointer helpers
+    │   ├── loop.js                # Clamped-dt rAF loop + ScreenShake helper
+    │   ├── particles.js           # Reusable ParticleSystem
+    │   ├── sfx.js                 # Web Audio API synth SFX (persists mute preference)
+    │   ├── shell.js               # Shared ambient sparks, topbar, footer & game stage chrome
+    │   ├── stats.js               # Cross-page persisted arcade stats (localStorage)
+    │   └── utils.js               # clamp, randRange, shuffle, formatTime
+    ├── games/                     # One HTML + JS module pair per game
+    │   ├── catalog.js             # Central game catalog metadata
+    │   ├── lightning-clash.html
+    │   ├── lightning-clash.js
+    │   ├── twin-dash.html
+    │   ├── twin-dash.js
+    │   ├── memory-sparks.html
+    │   └── memory-sparks.js
     └── assets/
-        ├── logo.svg     # Official mmduet sticker SVG logo (favicon)
-        ├── logo.jpg     # Open Graph share image
-        └── splash.gif   # Full-screen intro splash animation
+        ├── logo.svg               # Official mmduet sticker SVG logo (favicon)
+        ├── logo.jpg               # Open Graph share image
+        └── splash.gif             # Full-screen intro splash animation
 ```
 
 ## Local Development
@@ -32,10 +54,13 @@ npm install
 npm run dev
 ```
 
-This starts a local Cloudflare Worker preview server via Wrangler (typically at `http://localhost:8787`).
+This starts a local Cloudflare Worker preview server via Wrangler (typically at `http://localhost:8787`):
 
-- Static site: `http://localhost:8787/`
-- Worker health endpoint: `http://localhost:8787/api/health`
+- Catalog: `http://127.0.0.1:8787/`
+- Lightning Clash: `http://127.0.0.1:8787/games/lightning-clash`
+- Twin Dash: `http://127.0.0.1:8787/games/twin-dash`
+- Memory Sparks: `http://127.0.0.1:8787/games/memory-sparks`
+- Worker health endpoint: `http://127.0.0.1:8787/api/health`
 
 ## Deploy via Cloudflare Workers Git Integration
 

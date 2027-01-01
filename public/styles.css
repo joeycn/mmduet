@@ -105,6 +105,7 @@ body {
   font: inherit;
   font-size: 0.875rem;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s, transform 0.15s;
 }
@@ -152,6 +153,7 @@ body {
   border-radius: 999px;
   font: inherit;
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
   transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
@@ -369,6 +371,7 @@ body {
   gap: 12px;
 }
 
+.stage-title-group h1,
 .stage-title-group h3 {
   margin: 0;
   font-size: 1.25rem;

@@ -1,15 +1,22 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "mmduet",
-  "main": "src/worker.js",
-  "compatibility_date": "2026-01-01",
-  "observability": {
-    "enabled": true
-  },
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "none"
-  }
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "mmduet",
+	"main": "src/worker.js",
+	"compatibility_date": "2026-01-01",
+	"observability": {
+		"enabled": true
+	},
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"html_handling": "auto-trailing-slash",
+		"not_found_handling": "none"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "mmduet_game",
+			"id": "ce49dbd1f83541c2890ae0fa4b27d019",
+			"remote": true
+		}
+	]
 }
