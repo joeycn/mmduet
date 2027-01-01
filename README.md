@@ -2,7 +2,7 @@
 
 A lightweight, zero-build HTML + CSS + ES Module JavaScript arcade website hosted on **Cloudflare Workers with Static Assets**.
 
-- **Catalog (`/`):** Game directory, session splash screen, and persisted arcade stats.
+- **Catalog (`/`):** Game directory loaded from Cloudflare KV (`mmduet_game`, key `catalog`) behind a splash loading screen, plus persisted arcade stats.
 - **Dedicated Game Pages (`/games/*`):** Each game has its own standalone HTML page (with Google Tag Manager / Analytics enabled) and self-contained JS module sharing common utilities from `public/lib/`.
 
 ## Games
@@ -15,13 +15,15 @@ A lightweight, zero-build HTML + CSS + ES Module JavaScript arcade website hoste
 
 ```text
 mmduet/
-├── wrangler.jsonc                 # Cloudflare Worker + Static Assets configuration
-├── package.json                   # Local dev & deploy scripts (wrangler)
+├── wrangler.jsonc                 # Cloudflare Worker + Static Assets + KV config
+├── package.json                   # Local dev, deploy & KV seed scripts (wrangler)
+├── data/
+│   └── catalog.json               # Game catalog seed data (stored in KV `mmduet_game` under key `catalog`)
 ├── src/
-│   └── worker.js                  # Cloudflare Worker entrypoint (/api/* + static fallback)
+│   └── worker.js                  # Cloudflare Worker entrypoint (/api/catalog, /api/health + static fallback)
 └── public/                        # Static assets served directly from Cloudflare's edge
-    ├── index.html                 # Catalog page only (cards + scoreboard + splash)
-    ├── app.js                     # Catalog renderer & splash controller
+    ├── index.html                 # Catalog page with splash loader + scoreboard
+    ├── app.js                     # Fetches /api/catalog from KV & manages splash loader
     ├── styles.css                 # Shared responsive dark neon theme
     ├── lib/                       # Shared modules used across catalog & games
     │   ├── analytics.js           # GTM / GA4 event helper
@@ -34,7 +36,6 @@ mmduet/
     │   ├── stats.js               # Cross-page persisted arcade stats (localStorage)
     │   └── utils.js               # clamp, randRange, shuffle, formatTime
     ├── games/                     # One HTML + JS module pair per game
-    │   ├── catalog.js             # Central game catalog metadata
     │   ├── lightning-clash.html
     │   ├── lightning-clash.js
     │   ├── twin-dash.html
@@ -57,10 +58,19 @@ npm run dev
 This starts a local Cloudflare Worker preview server via Wrangler (typically at `http://localhost:8787`):
 
 - Catalog: `http://127.0.0.1:8787/`
+- Catalog API (Cloudflare KV): `http://127.0.0.1:8787/api/catalog`
 - Lightning Clash: `http://127.0.0.1:8787/games/lightning-clash`
 - Twin Dash: `http://127.0.0.1:8787/games/twin-dash`
 - Memory Sparks: `http://127.0.0.1:8787/games/memory-sparks`
 - Worker health endpoint: `http://127.0.0.1:8787/api/health`
+
+### Updating the Game Catalog in Cloudflare KV
+
+Edit `data/catalog.json` and push it to the `mmduet_game` KV namespace (`catalog` key):
+
+```bash
+npm run kv:seed
+```
 
 ## Deploy via Cloudflare Workers Git Integration
 
