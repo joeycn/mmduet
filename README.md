@@ -16,9 +16,7 @@ A lightweight, zero-build HTML + CSS + ES Module JavaScript arcade website hoste
 ```text
 mmduet/
 ├── wrangler.jsonc                 # Cloudflare Worker + Static Assets + KV config
-├── package.json                   # Local dev, deploy & KV seed scripts (wrangler)
-├── data/
-│   └── catalog.json               # Game catalog seed data (stored in KV `mmduet_game` under key `catalog`)
+├── package.json                   # Local dev & deploy scripts (wrangler)
 ├── src/
 │   └── worker.js                  # Cloudflare Worker entrypoint (/api/catalog, /api/health + static fallback)
 └── public/                        # Static assets served directly from Cloudflare's edge
@@ -66,11 +64,7 @@ This starts a local Cloudflare Worker preview server via Wrangler (typically at 
 
 ### Updating the Game Catalog in Cloudflare KV
 
-Edit `data/catalog.json` and push it to the `mmduet_game` KV namespace (`catalog` key):
-
-```bash
-npm run kv:seed
-```
+Manage the `catalog` key directly in the `mmduet_game` KV namespace via the Cloudflare Dashboard or Wrangler CLI (`wrangler kv key put catalog --binding mmduet_game ... --remote`).
 
 ## Deploy via Cloudflare Workers Git Integration
 
