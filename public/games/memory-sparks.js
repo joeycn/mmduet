@@ -28,7 +28,7 @@ const ICONS = [
 ];
 
 export function mountMemorySparks(container) {
-  mountGameStage(container, { title: "Memory Sparks", bodyHtml: PANEL_HTML });
+  mountGameStage(container, { gameId: "memory", title: "Memory Sparks", bodyHtml: PANEL_HTML });
 
   const board = document.getElementById("memory-board");
   const movesEl = document.getElementById("mem-moves");

@@ -18,7 +18,7 @@ mmduet/
 ├── wrangler.jsonc                 # Cloudflare Worker + Static Assets + KV config
 ├── package.json                   # Local dev & deploy scripts (wrangler)
 ├── src/
-│   └── worker.js                  # Cloudflare Worker entrypoint (/api/catalog, /api/health + static fallback)
+│   └── worker.js                  # Cloudflare Worker entrypoint (/api/catalog, /api/game-prompt, /api/health + static fallback)
 └── public/                        # Static assets served directly from Cloudflare's edge
     ├── index.html                 # Catalog page with splash loader + scoreboard
     ├── app.js                     # Fetches /api/catalog from KV & manages splash loader
@@ -29,6 +29,7 @@ mmduet/
     │   ├── input.js               # Scoped keyboard & hold-button pointer helpers
     │   ├── loop.js                # Clamped-dt rAF loop + ScreenShake helper
     │   ├── particles.js           # Reusable ParticleSystem
+    │   ├── prompt-box.js          # Shared game-improvement prompt box (POST /api/game-prompt)
     │   ├── sfx.js                 # Web Audio API synth SFX (persists mute preference)
     │   ├── shell.js               # Shared ambient sparks, topbar, footer & game stage chrome
     │   ├── stats.js               # Cross-page persisted arcade stats (localStorage)
@@ -57,6 +58,7 @@ This starts a local Cloudflare Worker preview server via Wrangler (typically at 
 
 - Catalog: `http://127.0.0.1:8787/`
 - Catalog API (Cloudflare KV): `http://127.0.0.1:8787/api/catalog`
+- Game prompt relay API: `POST http://127.0.0.1:8787/api/game-prompt`
 - Lightning Clash: `http://127.0.0.1:8787/games/lightning-clash`
 - Twin Dash: `http://127.0.0.1:8787/games/twin-dash`
 - Memory Sparks: `http://127.0.0.1:8787/games/memory-sparks`

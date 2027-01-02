@@ -1,5 +1,6 @@
 import { sfx } from "./sfx.js";
 import { THEME } from "./canvas.js";
+import { mountPromptBox } from "./prompt-box.js";
 
 function initAmbientSparks(canvas) {
   const ctx = canvas.getContext("2d");
@@ -110,7 +111,7 @@ export function initPageShell({ navLabel = "Arcade", navHref = "/" } = {}) {
   window.addEventListener("pointerdown", () => sfx.unlock(), { once: true });
 }
 
-export function mountGameStage(container, { title, bodyHtml }) {
+export function mountGameStage(container, { gameId, title, bodyHtml }) {
   container.innerHTML = `
     <div class="game-stage">
       <div class="stage-bar">
@@ -124,4 +125,8 @@ export function mountGameStage(container, { title, bodyHtml }) {
       </div>
     </div>
   `;
+
+  if (gameId) {
+    mountPromptBox(container, { gameId, title });
+  }
 }

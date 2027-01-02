@@ -41,7 +41,7 @@ const PANEL_HTML = `
 `;
 
 export function mountLightningClash(container) {
-  mountGameStage(container, { title: "Lightning Clash", bodyHtml: PANEL_HTML });
+  mountGameStage(container, { gameId: "clash", title: "Lightning Clash", bodyHtml: PANEL_HTML });
 
   const canvas = document.getElementById("canvas-clash");
   const ctx = canvas.getContext("2d");

@@ -34,7 +34,7 @@ const PANEL_HTML = `
 `;
 
 export function mountTwinDash(container) {
-  mountGameStage(container, { title: "Twin Dash", bodyHtml: PANEL_HTML });
+  mountGameStage(container, { gameId: "dash", title: "Twin Dash", bodyHtml: PANEL_HTML });
 
   const canvas = document.getElementById("canvas-dash");
   const ctx = canvas.getContext("2d");

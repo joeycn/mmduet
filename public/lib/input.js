@@ -1,8 +1,15 @@
+function isEditableTarget(target) {
+  if (!target || !(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
 export function createKeyTracker(preventedCodes = [], onKeyDownCallback = null) {
   const keys = Object.create(null);
   const preventSet = new Set(preventedCodes);
 
   function onKeyDown(e) {
+    if (isEditableTarget(e.target)) return;
     keys[e.code] = true;
     if (preventSet.has(e.code)) {
       e.preventDefault();
