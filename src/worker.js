@@ -3,9 +3,25 @@ import {
   getGameVersionTree,
   getVersionJsFromR2,
 } from "./agent.js";
+import {
+  canUseAI,
+  getSessionUser,
+  registerUser,
+  loginUser,
+  logoutUser,
+  listUsers,
+  updateUserRole,
+} from "./auth.js";
 
 const CATALOG_KV_KEY = "catalog";
 const MAX_PROMPT_LENGTH = 2000;
+
+function jsonNoStore(data, status = 200, extraHeaders = {}) {
+  return Response.json(data, {
+    status,
+    headers: { "Cache-Control": "no-store", ...extraHeaders },
+  });
+}
 
 export default {
   async fetch(request, env) {
@@ -19,15 +35,126 @@ export default {
       });
     }
 
+    /* ==================== AUTH ENDPOINTS (D1) ==================== */
+    if (url.pathname === "/api/auth/me" && request.method === "GET") {
+      try {
+        const user = await getSessionUser(request, env);
+        return jsonNoStore({ ok: true, user });
+      } catch (err) {
+        return jsonNoStore({ error: "Failed to check session.", detail: String(err?.message || err) }, 500);
+      }
+    }
+
+    if (url.pathname === "/api/auth/register" && request.method === "POST") {
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonNoStore({ error: "Invalid JSON body." }, 400);
+      }
+
+      try {
+        const result = await registerUser({
+          username: body?.username,
+          email: body?.email,
+          password: body?.password,
+          requestUrl: request.url,
+          env,
+        });
+        if (!result.ok) {
+          return jsonNoStore({ error: result.error }, result.status);
+        }
+        return jsonNoStore({ ok: true, user: result.user }, result.status, {
+          "Set-Cookie": result.setCookie,
+        });
+      } catch (err) {
+        return jsonNoStore({ error: "Registration failed.", detail: String(err?.message || err) }, 500);
+      }
+    }
+
+    if (url.pathname === "/api/auth/login" && request.method === "POST") {
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonNoStore({ error: "Invalid JSON body." }, 400);
+      }
+
+      try {
+        const result = await loginUser({
+          username: body?.username,
+          password: body?.password,
+          requestUrl: request.url,
+          env,
+        });
+        if (!result.ok) {
+          return jsonNoStore({ error: result.error }, result.status);
+        }
+        return jsonNoStore({ ok: true, user: result.user }, 200, {
+          "Set-Cookie": result.setCookie,
+        });
+      } catch (err) {
+        return jsonNoStore({ error: "Sign in failed.", detail: String(err?.message || err) }, 500);
+      }
+    }
+
+    if (url.pathname === "/api/auth/logout" && request.method === "POST") {
+      try {
+        const clearCookie = await logoutUser(request, env);
+        return jsonNoStore({ ok: true }, 200, { "Set-Cookie": clearCookie });
+      } catch (err) {
+        return jsonNoStore({ error: "Logout failed.", detail: String(err?.message || err) }, 500);
+      }
+    }
+
+    /* ==================== ADMIN USER MANAGEMENT ==================== */
+    if (url.pathname === "/api/admin/users" && request.method === "GET") {
+      const user = await getSessionUser(request, env);
+      if (!user || user.role !== "admin") {
+        return jsonNoStore({ error: "Admin access required." }, user ? 403 : 401);
+      }
+      try {
+        const users = await listUsers(env);
+        return jsonNoStore({ ok: true, users });
+      } catch (err) {
+        return jsonNoStore({ error: "Failed to list users.", detail: String(err?.message || err) }, 500);
+      }
+    }
+
+    if (url.pathname === "/api/admin/users/role" && request.method === "POST") {
+      const user = await getSessionUser(request, env);
+      if (!user || user.role !== "admin") {
+        return jsonNoStore({ error: "Admin access required." }, user ? 403 : 401);
+      }
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonNoStore({ error: "Invalid JSON body." }, 400);
+      }
+      try {
+        const result = await updateUserRole({
+          username: body?.username,
+          role: body?.role,
+          env,
+        });
+        if (!result.ok) return jsonNoStore({ error: result.error }, result.status);
+        return jsonNoStore({ ok: true, user: result.user });
+      } catch (err) {
+        return jsonNoStore({ error: "Failed to update user role.", detail: String(err?.message || err) }, 500);
+      }
+    }
+
+    /* ==================== CATALOG & VERSIONING ==================== */
     if (url.pathname === "/api/catalog" && request.method === "GET") {
       try {
         const raw = await env.mmduet_game.get(CATALOG_KV_KEY, "json");
         const games = Array.isArray(raw) ? raw : Array.isArray(raw?.games) ? raw.games : null;
 
         if (!games) {
-          return Response.json(
+          return jsonNoStore(
             { error: "Game catalog not found in KV namespace 'mmduet_game' (key: 'catalog')." },
-            { status: 404, headers: { "Cache-Control": "no-store" } }
+            404
           );
         }
 
@@ -36,15 +163,13 @@ export default {
           { headers: { "Cache-Control": "no-cache" } }
         );
       } catch (err) {
-        return Response.json(
+        return jsonNoStore(
           { error: "Failed to load game catalog from KV.", detail: String(err?.message || err) },
-          { status: 500, headers: { "Cache-Control": "no-store" } }
+          500
         );
       }
     }
 
-    // Serve versioned game JS directly from R2 at /r2-games/<file>.js?gameId=<id>&v=<versionId>
-    // (same depth as /games/<file>.js so relative imports like ../lib/sfx.js resolve cleanly)
     if (url.pathname.startsWith("/r2-games/") && request.method === "GET") {
       const fileName = url.pathname.slice("/r2-games/".length);
       const gameId = (url.searchParams.get("gameId") || "").trim();
@@ -84,28 +209,19 @@ export default {
     if (url.pathname === "/api/game-tree" && request.method === "GET") {
       const gameId = (url.searchParams.get("gameId") || "").trim();
       if (!/^[a-z0-9-]+$/.test(gameId)) {
-        return Response.json(
-          { error: "Missing or invalid 'gameId' query parameter." },
-          { status: 400, headers: { "Cache-Control": "no-store" } }
-        );
+        return jsonNoStore({ error: "Missing or invalid 'gameId' query parameter." }, 400);
       }
 
       try {
         const tree = await getGameVersionTree(gameId, env);
         if (!tree) {
-          return Response.json(
-            { error: `Game "${gameId}" is not registered.` },
-            { status: 404, headers: { "Cache-Control": "no-store" } }
-          );
+          return jsonNoStore({ error: `Game "${gameId}" is not registered.` }, 404);
         }
-        return Response.json(
-          { ok: true, tree },
-          { headers: { "Cache-Control": "no-store" } }
-        );
+        return jsonNoStore({ ok: true, tree });
       } catch (err) {
-        return Response.json(
-          { error: "Failed to load version tree from R2.", detail: String(err?.message || err) },
-          { status: 500, headers: { "Cache-Control": "no-store" } }
+        return jsonNoStore(
+          { error: "Failed to load version tree from KV.", detail: String(err?.message || err) },
+          500
         );
       }
     }
@@ -113,38 +229,48 @@ export default {
     if (url.pathname === "/api/game-versions" && request.method === "GET") {
       const gameId = (url.searchParams.get("gameId") || "").trim();
       if (!/^[a-z0-9-]+$/.test(gameId)) {
-        return Response.json(
-          { error: "Missing or invalid 'gameId' query parameter." },
-          { status: 400, headers: { "Cache-Control": "no-store" } }
-        );
+        return jsonNoStore({ error: "Missing or invalid 'gameId' query parameter." }, 400);
       }
 
       try {
         const latestObj = await env.GAME_BUCKET.get(`games/${gameId}/latest.json`);
         if (!latestObj) {
-          return Response.json(
-            { ok: true, gameId, latest: null },
-            { headers: { "Cache-Control": "no-store" } }
-          );
+          return jsonNoStore({ ok: true, gameId, latest: null });
         }
         const latest = await latestObj.json();
-        return Response.json(
-          { ok: true, gameId, latest },
-          { headers: { "Cache-Control": "no-store" } }
-        );
+        return jsonNoStore({ ok: true, gameId, latest });
       } catch (err) {
-        return Response.json(
+        return jsonNoStore(
           { error: "Failed to read game versions from R2.", detail: String(err?.message || err) },
-          { status: 500, headers: { "Cache-Control": "no-store" } }
+          500
         );
       }
     }
 
+    /* ==================== AI GAME IMPROVEMENT (PRO / ADMIN ONLY) ==================== */
     if (url.pathname === "/api/game-prompt") {
       if (request.method !== "POST") {
-        return Response.json(
-          { error: "Method not allowed. Use POST." },
-          { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } }
+        return jsonNoStore({ error: "Method not allowed. Use POST." }, 405, { Allow: "POST" });
+      }
+
+      const user = await getSessionUser(request, env);
+      if (!user) {
+        return jsonNoStore(
+          {
+            error: "Sign in with a Pro or Admin account to use AI game improvements.",
+            code: "AUTH_REQUIRED",
+          },
+          401
+        );
+      }
+
+      if (!canUseAI(user)) {
+        return jsonNoStore(
+          {
+            error: "Only Pro or Admin users can use AI prompts for game improvements.",
+            code: "PRO_REQUIRED",
+          },
+          403
         );
       }
 
@@ -152,10 +278,7 @@ export default {
       try {
         body = await request.json();
       } catch {
-        return Response.json(
-          { error: "Invalid JSON body." },
-          { status: 400, headers: { "Cache-Control": "no-store" } }
-        );
+        return jsonNoStore({ error: "Invalid JSON body." }, 400);
       }
 
       const gameId = typeof body?.gameId === "string" ? body.gameId.trim() : "";
@@ -168,26 +291,16 @@ export default {
         typeof body?.targetVersionId === "string" && body.targetVersionId.trim()
           ? body.targetVersionId.trim()
           : null;
+      const editMode = body?.editMode === "modify_existing" ? "modify_existing" : "create_new";
+      const expectedRevision =
+        body?.expectedRevision !== null && body?.expectedRevision !== undefined
+          ? Number(body.expectedRevision)
+          : null;
 
-      if (!gameId) {
-        return Response.json(
-          { error: "Missing 'gameId'." },
-          { status: 400, headers: { "Cache-Control": "no-store" } }
-        );
-      }
-
-      if (!prompt) {
-        return Response.json(
-          { error: "Please enter a prompt." },
-          { status: 400, headers: { "Cache-Control": "no-store" } }
-        );
-      }
-
+      if (!gameId) return jsonNoStore({ error: "Missing 'gameId'." }, 400);
+      if (!prompt) return jsonNoStore({ error: "Please enter a prompt." }, 400);
       if (prompt.length > MAX_PROMPT_LENGTH) {
-        return Response.json(
-          { error: `Prompt must be ${MAX_PROMPT_LENGTH} characters or fewer.` },
-          { status: 400, headers: { "Cache-Control": "no-store" } }
-        );
+        return jsonNoStore({ error: `Prompt must be ${MAX_PROMPT_LENGTH} characters or fewer.` }, 400);
       }
 
       const history = Array.isArray(body?.history) ? body.history : [];
@@ -196,17 +309,20 @@ export default {
         const result = await runGameImprovementAgent({
           gameId,
           prompt,
+          user,
           baseVersionId,
           targetVersionId,
+          editMode,
+          expectedRevision: Number.isFinite(expectedRevision) ? expectedRevision : null,
           history,
           requestUrl: request.url,
           env,
         });
-        return Response.json(result, { headers: { "Cache-Control": "no-store" } });
+        return jsonNoStore(result, result.ok === false ? 403 : 200);
       } catch (err) {
-        return Response.json(
+        return jsonNoStore(
           { error: "Failed to process game improvement request.", detail: String(err?.message || err) },
-          { status: 502, headers: { "Cache-Control": "no-store" } }
+          502
         );
       }
     }

@@ -32,5 +32,13 @@
 			"bucket_name": "mmduet-game",
 			"remote": true
 		}
+	],
+	"d1_databases": [
+		{
+			"binding": "mmduet_game_db",
+			"database_name": "mmduet_game_db",
+			"database_id": "dba6cc57-f802-4e26-afb9-891bb296c44c",
+			"remote": true
+		}
 	]
 }

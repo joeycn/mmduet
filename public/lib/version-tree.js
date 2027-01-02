@@ -67,6 +67,16 @@ function renderNodeHtml(node, { childrenMap, indexMap, activeVersionId, isRoot =
           .join("")}</ul>`
       : "";
 
+  const authorHtml = node.createdByUsername
+    ? `<span class="vtree-author">by ${escapeHtml(node.createdByUsername)}</span>`
+    : "";
+  const timeStr = node.updatedAt || node.createdAt;
+  const timeHtml = timeStr ? `<span class="vtree-time">${escapeHtml(formatShortTime(timeStr))}</span>` : "";
+  const metaRow =
+    authorHtml || timeHtml
+      ? `<div class="vtree-node-foot">${authorHtml}${timeHtml}</div>`
+      : "";
+
   return `
     <li class="vtree-item${isRoot ? " vtree-root" : ""}">
       <a href="${href}" class="vtree-node${isActive ? " is-active" : ""}${isRoot ? " is-head" : ""}" data-version-id="${escapeHtml(node.versionId)}"${isActive ? ' aria-current="page"' : ""}>
@@ -76,14 +86,17 @@ function renderNodeHtml(node, { childrenMap, indexMap, activeVersionId, isRoot =
           ${isActive ? '<span class="vtree-active-pill">Active</span>' : ""}
         </div>
         <p class="vtree-summary">${escapeHtml(node.summary || (isRoot ? "Original repo version" : "Game improvement"))}</p>
-        ${node.createdAt ? `<span class="vtree-time">${escapeHtml(formatShortTime(node.createdAt))}</span>` : ""}
+        ${metaRow}
       </a>
       ${childrenHtml}
     </li>
   `;
 }
 
-export function mountVersionTree(container, { gameId, activeVersionId = "head" }) {
+export function mountVersionTree(
+  container,
+  { gameId, activeVersionId = "head", onTreeUpdated = null }
+) {
   const panel = document.createElement("div");
   panel.className = "version-panel";
   panel.innerHTML = `
@@ -118,7 +131,7 @@ export function mountVersionTree(container, { gameId, activeVersionId = "head" }
     const countLabel =
       totalCount === 0
         ? "No saved AI versions yet"
-        : `${totalCount} AI ${totalCount === 1 ? "version" : "versions"} in R2`;
+        : `${totalCount} AI ${totalCount === 1 ? "version" : "versions"}`;
 
     bodyEl.innerHTML = `
       <div class="vtree-meta-bar">${escapeHtml(countLabel)}</div>
@@ -126,6 +139,10 @@ export function mountVersionTree(container, { gameId, activeVersionId = "head" }
         ${renderNodeHtml(rootNode, { childrenMap, indexMap, activeVersionId, isRoot: true })}
       </ul>
     `;
+
+    if (typeof onTreeUpdated === "function") {
+      onTreeUpdated(tree);
+    }
   }
 
   async function refresh() {

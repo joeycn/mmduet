@@ -1,8 +1,17 @@
 import { sfx } from "./sfx.js";
 import { THEME } from "./canvas.js";
+import { fetchCurrentUser } from "./auth.js";
 import { mountPromptBox } from "./prompt-box.js";
 import { mountVersionTree } from "./version-tree.js";
 import { getActiveVersionId } from "./utils.js";
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
 
 function initAmbientSparks(canvas) {
   const ctx = canvas.getContext("2d");
@@ -56,6 +65,8 @@ export function initPageShell({ navLabel = "Arcade", navHref = "/" } = {}) {
   const bgCanvas = document.getElementById("bg-sparks");
   if (bgCanvas) initAmbientSparks(bgCanvas);
 
+  const currentNext = encodeURIComponent(window.location.pathname + window.location.search);
+
   const headerMount = document.getElementById("site-header");
   if (headerMount) {
     headerMount.innerHTML = `
@@ -66,6 +77,7 @@ export function initPageShell({ navLabel = "Arcade", navHref = "/" } = {}) {
         </a>
         <div class="topbar-actions">
           <a href="${navHref}" class="nav-pill" id="btn-nav-arcade">${navLabel}</a>
+          <a href="/account?next=${currentNext}" class="nav-pill nav-auth-pill" id="nav-auth-link">Sign In</a>
           <button type="button" class="icon-btn" id="btn-sound-toggle" aria-pressed="true" aria-label="Toggle sound effects">
             <svg class="icon-sound-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -82,6 +94,19 @@ export function initPageShell({ navLabel = "Arcade", navHref = "/" } = {}) {
         </div>
       </header>
     `;
+
+    const authLink = headerMount.querySelector("#nav-auth-link");
+    if (authLink) {
+      fetchCurrentUser().then((user) => {
+        if (!user) return;
+        authLink.href = "/account";
+        authLink.classList.add("nav-user-pill");
+        authLink.innerHTML = `
+          <span>${escapeHtml(user.username)}</span>
+          <span class="role-tag role-${escapeHtml(user.role)}">${escapeHtml(user.role)}</span>
+        `;
+      });
+    }
   }
 
   const footerMount = document.getElementById("site-footer");
@@ -150,8 +175,16 @@ export function mountGameStage(container, { gameId, title, bodyHtml }) {
     const gameMain = container.querySelector("#game-main");
     const versionAside = container.querySelector("#version-aside");
 
-    const treeCtrl = mountVersionTree(versionAside, { gameId, activeVersionId });
-    mountPromptBox(gameMain, {
+    let promptCtrl = null;
+    const treeCtrl = mountVersionTree(versionAside, {
+      gameId,
+      activeVersionId,
+      onTreeUpdated(tree) {
+        if (promptCtrl) promptCtrl.setTree(tree);
+      },
+    });
+
+    promptCtrl = mountPromptBox(gameMain, {
       gameId,
       title,
       activeVersionId,

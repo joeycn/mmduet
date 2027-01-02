@@ -15,17 +15,24 @@ A lightweight, zero-build HTML + CSS + ES Module JavaScript arcade website hoste
 
 ```text
 mmduet/
-├── wrangler.jsonc                 # Cloudflare Worker + Static Assets + KV + R2 + Workers AI config
+├── wrangler.jsonc                 # Cloudflare Worker + Static Assets + KV + R2 + D1 + Workers AI config
 ├── package.json                   # Local dev & deploy scripts (wrangler)
+├── migrations/
+│   └── 0001_init.sql              # Cloudflare D1 schema (`users`, `sessions`)
 ├── src/
-│   ├── worker.js                  # Cloudflare Worker API (/api/catalog, /api/game-prompt, /api/game-versions, /api/health)
-│   └── agent.js                   # MMDUET AI Game Agent (Workers AI + strict JS-only guardrails + R2 snapshots)
+│   ├── worker.js                  # Cloudflare Worker API (auth, catalog, versioning, AI prompts)
+│   ├── auth.js                    # D1 user registration, PBKDF2 hashing, sessions & role checks
+│   └── agent.js                   # MMDUET AI Game Agent (Workers AI + JS-only guardrails + R2/KV versioning)
 └── public/                        # Static assets served directly from Cloudflare's edge
     ├── index.html                 # Catalog page with splash loader + scoreboard
     ├── app.js                     # Fetches /api/catalog from KV & manages splash loader
     ├── styles.css                 # Shared responsive dark neon theme
+    ├── account.html               # Sign In / Register / Profile (+ Admin role management)
+    ├── account.js
+    ├── pro.html                   # Become a Pro User page
     ├── lib/                       # Shared modules used across catalog & games
     │   ├── analytics.js           # GTM / GA4 event helper
+    │   ├── auth.js                # Frontend session & auth client
     │   ├── canvas.js              # Neon theme palette, roundRect, glow & pointer mapping
     │   ├── game-loader.js         # Loads repo head or selected R2 version JS dynamically
     │   ├── input.js               # Scoped keyboard & hold-button pointer helpers
