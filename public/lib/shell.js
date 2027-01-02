@@ -1,6 +1,8 @@
 import { sfx } from "./sfx.js";
 import { THEME } from "./canvas.js";
 import { mountPromptBox } from "./prompt-box.js";
+import { mountVersionTree } from "./version-tree.js";
+import { getActiveVersionId } from "./utils.js";
 
 function initAmbientSparks(canvas) {
   const ctx = canvas.getContext("2d");
@@ -112,6 +114,55 @@ export function initPageShell({ navLabel = "Arcade", navHref = "/" } = {}) {
 }
 
 export function mountGameStage(container, { gameId, title, bodyHtml }) {
+  const activeVersionId =
+    window.__MMDUET_ACTIVE_VERSION__ || getActiveVersionId();
+  const shortBadge =
+    activeVersionId === "head"
+      ? "head"
+      : activeVersionId.includes("-")
+        ? activeVersionId.split("-").pop()
+        : activeVersionId.slice(-8);
+
+  if (gameId) {
+    container.classList.add("arcade-section-wide");
+    container.innerHTML = `
+      <div class="game-workspace">
+        <div class="game-main" id="game-main">
+          <div class="game-stage">
+            <div class="stage-bar">
+              <div class="stage-title-group">
+                <a href="/" class="btn-back">← Games</a>
+                <h1 id="stage-game-title">${title}</h1>
+              </div>
+              <span class="version-badge${activeVersionId === "head" ? " version-badge-head" : ""}" title="Currently loaded version: ${activeVersionId}">
+                Version: <code>${shortBadge}</code>
+              </span>
+            </div>
+            <div class="game-panel">
+              ${bodyHtml}
+            </div>
+          </div>
+        </div>
+        <aside class="version-aside" id="version-aside" aria-label="Game version tree"></aside>
+      </div>
+    `;
+
+    const gameMain = container.querySelector("#game-main");
+    const versionAside = container.querySelector("#version-aside");
+
+    const treeCtrl = mountVersionTree(versionAside, { gameId, activeVersionId });
+    mountPromptBox(gameMain, {
+      gameId,
+      title,
+      activeVersionId,
+      onVersionCreated(tree) {
+        if (tree) treeCtrl.renderTree(tree);
+        else treeCtrl.refresh();
+      },
+    });
+    return;
+  }
+
   container.innerHTML = `
     <div class="game-stage">
       <div class="stage-bar">
@@ -125,8 +176,4 @@ export function mountGameStage(container, { gameId, title, bodyHtml }) {
       </div>
     </div>
   `;
-
-  if (gameId) {
-    mountPromptBox(container, { gameId, title });
-  }
 }

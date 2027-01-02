@@ -15,10 +15,11 @@ A lightweight, zero-build HTML + CSS + ES Module JavaScript arcade website hoste
 
 ```text
 mmduet/
-├── wrangler.jsonc                 # Cloudflare Worker + Static Assets + KV config
+├── wrangler.jsonc                 # Cloudflare Worker + Static Assets + KV + R2 + Workers AI config
 ├── package.json                   # Local dev & deploy scripts (wrangler)
 ├── src/
-│   └── worker.js                  # Cloudflare Worker entrypoint (/api/catalog, /api/game-prompt, /api/health + static fallback)
+│   ├── worker.js                  # Cloudflare Worker API (/api/catalog, /api/game-prompt, /api/game-versions, /api/health)
+│   └── agent.js                   # MMDUET AI Game Agent (Workers AI + strict JS-only guardrails + R2 snapshots)
 └── public/                        # Static assets served directly from Cloudflare's edge
     ├── index.html                 # Catalog page with splash loader + scoreboard
     ├── app.js                     # Fetches /api/catalog from KV & manages splash loader
@@ -26,14 +27,16 @@ mmduet/
     ├── lib/                       # Shared modules used across catalog & games
     │   ├── analytics.js           # GTM / GA4 event helper
     │   ├── canvas.js              # Neon theme palette, roundRect, glow & pointer mapping
+    │   ├── game-loader.js         # Loads repo head or selected R2 version JS dynamically
     │   ├── input.js               # Scoped keyboard & hold-button pointer helpers
     │   ├── loop.js                # Clamped-dt rAF loop + ScreenShake helper
     │   ├── particles.js           # Reusable ParticleSystem
     │   ├── prompt-box.js          # Shared game-improvement prompt box (POST /api/game-prompt)
     │   ├── sfx.js                 # Web Audio API synth SFX (persists mute preference)
-    │   ├── shell.js               # Shared ambient sparks, topbar, footer & game stage chrome
+    │   ├── shell.js               # Shared ambient sparks, topbar, footer & game workspace chrome
     │   ├── stats.js               # Cross-page persisted arcade stats (localStorage)
-    │   └── utils.js               # clamp, randRange, shuffle, formatTime
+    │   ├── utils.js               # clamp, randRange, shuffle, formatTime, version URL helpers
+    │   └── version-tree.js        # Right-panel interactive R2 version tree
     ├── games/                     # One HTML + JS module pair per game
     │   ├── lightning-clash.html
     │   ├── lightning-clash.js
@@ -58,7 +61,10 @@ This starts a local Cloudflare Worker preview server via Wrangler (typically at 
 
 - Catalog: `http://127.0.0.1:8787/`
 - Catalog API (Cloudflare KV): `http://127.0.0.1:8787/api/catalog`
-- Game prompt relay API: `POST http://127.0.0.1:8787/api/game-prompt`
+- Game AI Agent API (Workers AI + R2 `mmduet-game` + KV version trees): `POST http://127.0.0.1:8787/api/game-prompt`
+- Version tree API (stored in KV `mmduet_game` under key `<gameId>`): `GET http://127.0.0.1:8787/api/game-tree?gameId=clash`
+- Versioned game JS (from R2): `GET http://127.0.0.1:8787/r2-games/lightning-clash.js?gameId=clash&v=<versionId>`
+- Latest R2 snapshot pointer: `GET http://127.0.0.1:8787/api/game-versions?gameId=clash`
 - Lightning Clash: `http://127.0.0.1:8787/games/lightning-clash`
 - Twin Dash: `http://127.0.0.1:8787/games/twin-dash`
 - Memory Sparks: `http://127.0.0.1:8787/games/memory-sparks`

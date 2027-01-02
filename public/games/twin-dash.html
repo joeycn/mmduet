@@ -34,6 +34,9 @@
 
   <div id="site-footer"></div>
 
-  <script type="module" src="/games/twin-dash.js"></script>
+  <script type="module">
+    import { loadGameScript } from "/lib/game-loader.js";
+    loadGameScript({ gameId: "dash", scriptName: "twin-dash.js" });
+  </script>
 </body>
 </html>

@@ -12,10 +12,24 @@
 		"html_handling": "auto-trailing-slash",
 		"not_found_handling": "none"
 	},
+	"vars": {
+		"AGENT_MODEL": "@cf/qwen/qwen2.5-coder-32b-instruct"
+	},
+	"ai": {
+		"binding": "AI",
+		"remote": true
+	},
 	"kv_namespaces": [
 		{
 			"binding": "mmduet_game",
 			"id": "ce49dbd1f83541c2890ae0fa4b27d019",
+			"remote": true
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "GAME_BUCKET",
+			"bucket_name": "mmduet-game",
 			"remote": true
 		}
 	]
